@@ -1,122 +1,57 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { initializeDatabase } from './db/database.ts';
+import { ToastProvider } from './components/ui/Toast.tsx';
+import { AppLayout } from './components/layout/AppLayout.tsx';
+import { DashboardPage } from './features/dashboard/DashboardPage.tsx';
+import { TendersPage } from './features/tenders/TendersPage.tsx';
+import { TenderDetailPage } from './features/tenders/TenderDetailPage.tsx';
+import { RequirementsPage } from './features/requirements/RequirementsPage.tsx';
+import { CompaniesPage } from './features/companies/CompaniesPage.tsx';
+import { EvidenceVaultPage } from './features/evidence-vault/EvidenceVaultPage.tsx';
+import { ExperiencePage } from './features/experience/ExperiencePage.tsx';
+import { MappingPage } from './features/mapping/MappingPage.tsx';
+import { VerificationPage } from './features/verification/VerificationPage.tsx';
+import { ReportsPage } from './features/reports/ReportsPage.tsx';
+import { AuditPage } from './features/audit/AuditPage.tsx';
+import { SettingsPage } from './features/settings/SettingsPage.tsx';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  useEffect(() => {
+    initializeDatabase().catch((err) => {
+      console.error('Failed to initialize database:', err);
+    });
+
+    // Register offline Service Worker if in browser
+    if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then(() => console.log('BIDGUARD Service Worker registered.'))
+        .catch((err) => console.log('Service Worker registration failed:', err));
+    }
+  }, []);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<AppLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="tenders" element={<TendersPage />} />
+            <Route path="tenders/:id" element={<TenderDetailPage />} />
+            <Route path="requirements" element={<RequirementsPage />} />
+            <Route path="companies" element={<CompaniesPage />} />
+            <Route path="evidence" element={<EvidenceVaultPage />} />
+            <Route path="experience" element={<ExperiencePage />} />
+            <Route path="mapping" element={<MappingPage />} />
+            <Route path="verification" element={<VerificationPage />} />
+            <Route path="reports" element={<ReportsPage />} />
+            <Route path="audit" element={<AuditPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
+  );
 }
-
-export default App
