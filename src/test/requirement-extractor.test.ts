@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { extractCandidateRequirements } from '../services/requirement-extractor.ts';
+import {
+  extractCandidateRequirements,
+  parseExperienceAlternatives,
+} from '../services/requirement-extractor.ts';
 import type { ExtractedPage } from '../types/index.ts';
 
 describe('Deterministic Requirement Intelligence Extraction', () => {
@@ -51,6 +54,7 @@ describe('Deterministic Requirement Intelligence Extraction', () => {
     expect(exp).toBeDefined();
     const expConfig = exp?.criteriaConfig as any;
     expect(expConfig.alternatives.length).toBe(3);
+    expect(expConfig.lookBackYears).toBe(7);
 
     const pan = candidates.find((c) => c.title.includes('PAN'));
     expect(pan).toBeDefined();
@@ -60,5 +64,41 @@ describe('Deterministic Requirement Intelligence Extraction', () => {
 
     const blacklist = candidates.find((c) => c.category === 'DECLARATION');
     expect(blacklist).toBeDefined();
+  });
+
+  it('should accurately parse official MPCB RFP Page 29 and Corrigendum 2 Page 3 Table PQ4 wording', () => {
+    const officialRfpPage29Text = `PQ 4 Project Experience 1:
+The Bidder shall have experience in "*Similar works" during last Seven (07) years as on last date of submission of bid as per following details: -
+One (01) project with "Similar works" costing at least ₹ 8.00 Crore.
+OR
+Two (02) projects with "Similar works" each costing at least ₹ 5.00 Crore.
+OR
+Three (03) projects with "Similar works" each costing at least ₹ 4.00 Crore.`;
+
+    const parsedOriginal = parseExperienceAlternatives(officialRfpPage29Text);
+    expect(parsedOriginal.lookBackYears).toBe(7);
+    expect(parsedOriginal.alternatives).toHaveLength(3);
+    expect(parsedOriginal.alternatives.map((a) => ({ count: a.projectCount, min: a.minValuePerProject }))).toEqual([
+      { count: 1, min: 80_000_000 },
+      { count: 2, min: 50_000_000 },
+      { count: 3, min: 40_000_000 },
+    ]);
+
+    const officialCorrigendum2Page3Text = `PQ4 Project Experience 1:
+The Bidder shall have experience in "*Similar works" during last Ten (10) years as on last date of submission of bid as per following details: -
+One (01) project with "Similar works" costing at least ₹ 6.00 Crore.
+OR
+Two (02) projects with "Similar works" each costing at least ₹ 4.00 Crore.
+OR
+Three (03) projects with "Similar works" each costing at least ₹ 3.00 Crore.`;
+
+    const parsedAmended = parseExperienceAlternatives(officialCorrigendum2Page3Text);
+    expect(parsedAmended.lookBackYears).toBe(10);
+    expect(parsedAmended.alternatives).toHaveLength(3);
+    expect(parsedAmended.alternatives.map((a) => ({ count: a.projectCount, min: a.minValuePerProject }))).toEqual([
+      { count: 1, min: 60_000_000 },
+      { count: 2, min: 40_000_000 },
+      { count: 3, min: 30_000_000 },
+    ]);
   });
 });

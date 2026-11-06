@@ -25,7 +25,7 @@ export default function App() {
     // Register offline Service Worker if in browser
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
       navigator.serviceWorker
-        .register('/sw.js')
+        .register('/sw.js', { scope: '/' })
         .then(() => console.log('BIDGUARD Service Worker registered.'))
         .catch((err) => console.log('Service Worker registration failed:', err));
     }
@@ -42,7 +42,9 @@ export default function App() {
             <Route path="requirements" element={<RequirementsPage />} />
             <Route path="companies" element={<CompaniesPage />} />
             <Route path="evidence" element={<EvidenceVaultPage />} />
+            <Route path="evidence-vault" element={<Navigate to="/evidence" replace />} />
             <Route path="experience" element={<ExperiencePage />} />
+            <Route path="projects" element={<Navigate to="/experience" replace />} />
             <Route path="mapping" element={<MappingPage />} />
             <Route path="verification" element={<VerificationPage />} />
             <Route path="reports" element={<ReportsPage />} />

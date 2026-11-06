@@ -1,9 +1,17 @@
 import { useEffect, useState, useCallback } from 'react';
-import { History, ShieldCheck, AlertTriangle, CheckCircle2, Search } from 'lucide-react';
+import {
+  History,
+  ShieldCheck,
+  AlertTriangle,
+  CheckCircle2,
+  Search,
+  RotateCcw,
+} from 'lucide-react';
 import { db } from '../../db/database.ts';
 import { verifyAuditChain } from '../../services/audit-service.ts';
-import { Card, EmptyState } from '../../components/ui/Card.tsx';
+import { Card, PageHeader, EmptyState } from '../../components/ui/Card.tsx';
 import { Button } from '../../components/ui/Button.tsx';
+import { Badge } from '../../components/ui/Badge.tsx';
 import { useToast } from '../../components/ui/Toast.tsx';
 import { formatDate } from '../../lib/date.ts';
 import type { AuditEvent } from '../../types/index.ts';
@@ -12,6 +20,8 @@ export function AuditPage() {
   const { success, error } = useToast();
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [eventTypeFilter, setEventTypeFilter] = useState('ALL');
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [integrityStatus, setIntegrityStatus] = useState<{
     tested: boolean;
@@ -24,11 +34,14 @@ export function AuditPage() {
     try {
       const data = await db.auditEvents.reverse().sortBy('timestamp');
       setEvents(data);
+      if (data.length > 0 && (!selectedEventId || !data.some((e) => e.id === selectedEventId))) {
+        setSelectedEventId(data[0].id);
+      }
     } catch (err) {
       console.error(err);
-      error('Failed to load audit events');
+      error('Failed to load audit history');
     }
-  }, [error]);
+  }, [selectedEventId, error]);
 
   useEffect(() => {
     loadAuditEvents();
@@ -46,133 +59,354 @@ export function AuditPage() {
       });
 
       if (res.isValid) {
-        success(`Audit hash chain intact: ${res.verifiedCount} events verified.`);
+        success(`Hash chain verified (${res.verifiedCount} events)`);
       } else {
-        error(`Audit chain broken at event: ${res.brokenEventId}`);
+        error(`Integrity check failed at event ${res.brokenEventId}`);
       }
     } catch (err) {
       console.error(err);
-      error('Chain verification failed');
+      error('Hash chain verification failed');
     } finally {
       setIsVerifying(false);
     }
   };
 
+  const distinctTypes = Array.from(new Set(events.map((e) => e.eventType)));
+
   const filteredEvents = events.filter((ev) => {
     const q = searchQuery.toLowerCase();
-    return (
+    const matchesSearch =
       ev.eventType.toLowerCase().includes(q) ||
       ev.entityType.toLowerCase().includes(q) ||
       ev.details.toLowerCase().includes(q) ||
-      ev.currentHash.toLowerCase().includes(q)
-    );
+      ev.currentHash.toLowerCase().includes(q);
+    const matchesType = eventTypeFilter === 'ALL' || ev.eventType === eventTypeFilter;
+    return matchesSearch && matchesType;
   });
 
+  const selectedEvent =
+    filteredEvents.find((e) => e.id === selectedEventId) ||
+    events.find((e) => e.id === selectedEventId) ||
+    filteredEvents[0] ||
+    null;
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Audit Trail & Integrity</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Tamper-evident log of document modifications, requirement approvals, and verification executions.
-          </p>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-gap)' }}>
+      <PageHeader
+        title="Activity & Integrity"
+        description="Chronological log of workspace operations with SHA-256 hash chain verification."
+        actions={
+          <Button
+            variant="primary"
+            onClick={handleVerifyChain}
+            isLoading={isVerifying}
+            icon={<ShieldCheck size={16} />}
+          >
+            Verify hash chain
+          </Button>
+        }
+      />
 
-        <Button
-          variant="primary"
-          onClick={handleVerifyChain}
-          isLoading={isVerifying}
-          icon={<ShieldCheck className="w-4 h-4" />}
-        >
-          Verify Cryptographic Hash Chain
-        </Button>
-      </div>
-
+      {/* Integrity Verification Result Banner */}
       {integrityStatus?.tested && (
         <div
-          className={`p-4 rounded-xl border flex items-start space-x-3 text-xs ${
-            integrityStatus.isValid
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
-          }`}
+          role="status"
+          style={{
+            padding: '12px 16px',
+            borderRadius: 'var(--radius-md)',
+            backgroundColor: integrityStatus.isValid
+              ? 'var(--status-pass-bg)'
+              : 'var(--status-fail-bg)',
+            border: `1px solid ${
+              integrityStatus.isValid ? 'var(--status-pass-border)' : 'var(--status-fail-border)'
+            }`,
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 10,
+            fontSize: 'var(--type-sm)',
+            color: 'var(--ink-950)',
+          }}
         >
           {integrityStatus.isValid ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 size={18} color="var(--status-pass-text)" style={{ marginTop: 2, flexShrink: 0 }} />
           ) : (
-            <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <AlertTriangle size={18} color="var(--status-fail-text)" style={{ marginTop: 2, flexShrink: 0 }} />
           )}
-          <div className="space-y-1">
-            <h4 className="font-bold">
+          <div>
+            <div style={{ fontWeight: 600 }}>
               {integrityStatus.isValid
-                ? `Cryptographic Integrity Confirmed (${integrityStatus.count} Events Verified)`
-                : `Audit Chain Discontinuity Detected`}
-            </h4>
-            <p className="text-[11px] leading-relaxed">
+                ? `Hash chain verified (${integrityStatus.count} chronological events)`
+                : `Integrity check failed at event ${integrityStatus.brokenId}`}
+            </div>
+            <div style={{ fontSize: 'var(--type-xs)', color: 'var(--color-text-secondary)', marginTop: 2 }}>
               {integrityStatus.isValid
-                ? 'All event hashes match the deterministic SHA-256 sequence computed from event payloads and preceding block hashes.'
-                : `Hash mismatch at event ID: ${integrityStatus.brokenId}. Data may have been manually altered.`}
-            </p>
+                ? 'Every recorded event hash matches the deterministic SHA-256 sequence derived from the preceding event hash and payload.'
+                : 'A discontinuity was detected in the local IndexedDB hash sequence.'}
+            </div>
           </div>
         </div>
       )}
 
-      {/* Search */}
-      <Card noPadding className="p-3">
-        <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search by event type, entity, hash, or description..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 rounded-lg"
-          />
+      {/* Search & Filter Toolbar */}
+      <Card noPadding>
+        <div
+          style={{
+            padding: '14px 16px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-end',
+            gap: 12,
+          }}
+        >
+          <div style={{ flex: '1 1 260px', minWidth: 220 }}>
+            <label htmlFor="audit-search" className="field-label">
+              Search audit log
+            </label>
+            <div style={{ position: 'relative' }}>
+              <Search
+                size={15}
+                color="var(--ink-500)"
+                style={{ position: 'absolute', left: 10, top: 12, pointerEvents: 'none' }}
+              />
+              <input
+                id="audit-search"
+                type="search"
+                placeholder="Event type, entity, details or SHA-256 hash..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="input-ledger"
+                style={{ paddingLeft: 32 }}
+              />
+            </div>
+          </div>
+
+          <div style={{ minWidth: 200 }}>
+            <label htmlFor="audit-type-filter" className="field-label">
+              Event type
+            </label>
+            <select
+              id="audit-type-filter"
+              value={eventTypeFilter}
+              onChange={(e) => setEventTypeFilter(e.target.value)}
+              className="select-ledger"
+            >
+              <option value="ALL">All event types</option>
+              {distinctTypes.map((t) => (
+                <option key={t} value={t}>
+                  {t.replace(/_/g, ' ')}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {(searchQuery !== '' || eventTypeFilter !== 'ALL') && (
+            <Button
+              variant="ghost"
+              size="md"
+              onClick={() => {
+                setSearchQuery('');
+                setEventTypeFilter('ALL');
+              }}
+              icon={<RotateCcw size={14} />}
+            >
+              Reset
+            </Button>
+          )}
         </div>
       </Card>
 
-      {/* Events Timeline Table */}
-      <Card noPadding>
-        {filteredEvents.length === 0 ? (
-          <EmptyState
-            title="No Audit Events Recorded"
-            description="System activities such as document uploads, mappings, and validations are automatically recorded here."
-            icon={<History className="w-6 h-6" />}
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50/75 border-b border-slate-100 text-slate-500 font-semibold uppercase tracking-wider">
-                  <th className="py-3 px-4">Event & Entity</th>
-                  <th className="py-3 px-4">Details</th>
-                  <th className="py-3 px-4">Hash Provenance (SHA-256)</th>
-                  <th className="py-3 px-4">Timestamp</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filteredEvents.map((ev) => (
-                  <tr key={ev.id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900">{ev.eventType}</div>
-                      <span className="text-[10px] text-slate-400">{ev.entityType} ({ev.entityId.slice(0, 10)})</span>
-                    </td>
-                    <td className="py-3 px-4 text-slate-700 max-w-sm">
-                      <div className="line-clamp-2">{ev.details}</div>
-                    </td>
-                    <td className="py-3 px-4 font-mono text-[10px] text-slate-500">
-                      <div>Current: {ev.currentHash.slice(0, 16)}...</div>
-                      <div className="text-slate-400">Prev: {ev.previousHash.slice(0, 16)}...</div>
-                    </td>
-                    <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
-                      {formatDate(ev.timestamp)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {filteredEvents.length === 0 ? (
+        <EmptyState
+          title="No audit events found"
+          description="Workspace actions such as tender creation, requirement approval, evidence mapping and verification runs are logged here."
+          icon={<History size={20} />}
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left: Chronological Audit Table (8 cols) */}
+          <div className="lg:col-span-8">
+            <Card
+              title={`Audit event register (${filteredEvents.length})`}
+              subtitle="Select an event to inspect its full payload and SHA-256 hash links"
+              noPadding
+            >
+              <div className="ledger-table-wrap">
+                <table className="ledger-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Event type</th>
+                      <th>Entity affected</th>
+                      <th>Details</th>
+                      <th>Integrity state</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredEvents.map((ev) => {
+                      const isSelected = selectedEvent?.id === ev.id;
+                      const isBroken =
+                        integrityStatus?.tested &&
+                        !integrityStatus.isValid &&
+                        integrityStatus.brokenId === ev.id;
+
+                      return (
+                        <tr
+                          key={ev.id}
+                          className={isSelected ? 'row-selected' : ''}
+                          onClick={() => setSelectedEventId(ev.id)}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <td className="tabular-nums" style={{ fontSize: 'var(--type-xs)', whiteSpace: 'nowrap' }}>
+                            {formatDate(ev.timestamp)}
+                          </td>
+                          <td>
+                            <span
+                              style={{
+                                fontWeight: 600,
+                                fontSize: 'var(--type-xs)',
+                                color: 'var(--ink-950)',
+                              }}
+                            >
+                              {ev.eventType.replace(/_/g, ' ')}
+                            </span>
+                          </td>
+                          <td style={{ fontSize: 'var(--type-xs)', color: 'var(--ink-800)' }}>
+                            <span>{ev.entityType}</span>{' '}
+                            <span className="font-mono" style={{ color: 'var(--ink-500)', fontSize: 11 }}>
+                              ({ev.entityId.slice(0, 10)})
+                            </span>
+                          </td>
+                          <td style={{ fontSize: 'var(--type-xs)', color: 'var(--ink-800)', maxWidth: 280 }}>
+                            {ev.details}
+                          </td>
+                          <td>
+                            {integrityStatus?.tested ? (
+                              isBroken ? (
+                                <Badge status="FAIL">Integrity check failed</Badge>
+                              ) : (
+                                <Badge status="PASS">Hash chain verified</Badge>
+                              )
+                            ) : (
+                              <Badge variant="neutral" showIcon={false}>
+                                {ev.currentHash.slice(0, 10)}…
+                              </Badge>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
           </div>
-        )}
-      </Card>
+
+          {/* Right: Event Hash Inspector (4 cols) */}
+          <div className="lg:col-span-4">
+            {selectedEvent && (
+              <Card
+                title="Audit event inspector"
+                subtitle={selectedEvent.eventType.replace(/_/g, ' ')}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 'var(--type-xs)' }}>
+                  <div>
+                    <div className="text-helper">Plain-language event summary</div>
+                    <div
+                      style={{
+                        marginTop: 4,
+                        padding: 10,
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: 'var(--surface-2)',
+                        border: '1px solid var(--color-border-subtle)',
+                        fontSize: 'var(--type-sm)',
+                        color: 'var(--ink-950)',
+                        fontWeight: 500,
+                      }}
+                    >
+                      {selectedEvent.details}
+                    </div>
+                  </div>
+
+                  <dl
+                    style={{
+                      margin: 0,
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      gap: 10,
+                    }}
+                  >
+                    <div>
+                      <dt className="text-helper">Entity type</dt>
+                      <dd style={{ margin: '2px 0 0', fontWeight: 600 }}>{selectedEvent.entityType}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-helper">Entity ID</dt>
+                      <dd className="font-mono" style={{ margin: '2px 0 0', fontWeight: 600 }}>
+                        {selectedEvent.entityId}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-helper">Timestamp (ISO)</dt>
+                      <dd className="font-mono tabular-nums" style={{ margin: '2px 0 0' }}>
+                        {selectedEvent.timestamp}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-helper">Verification status</dt>
+                      <dd style={{ margin: '2px 0 0', fontWeight: 600 }}>
+                        {integrityStatus?.tested
+                          ? integrityStatus.isValid
+                            ? 'Hash chain verified'
+                            : 'Integrity check failed'
+                          : 'Click "Verify hash chain"'}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <div>
+                    <div className="text-helper" style={{ marginBottom: 4 }}>
+                      Current event hash (SHA-256)
+                    </div>
+                    <div
+                      className="font-mono"
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 'var(--radius-xs)',
+                        backgroundColor: 'var(--surface-2)',
+                        border: '1px solid var(--color-border-subtle)',
+                        fontSize: 11,
+                        wordBreak: 'break-all',
+                      }}
+                    >
+                      {selectedEvent.currentHash}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-helper" style={{ marginBottom: 4 }}>
+                      Preceding event hash (SHA-256)
+                    </div>
+                    <div
+                      className="font-mono"
+                      style={{
+                        padding: '8px 10px',
+                        borderRadius: 'var(--radius-xs)',
+                        backgroundColor: 'var(--surface-2)',
+                        border: '1px solid var(--color-border-subtle)',
+                        fontSize: 11,
+                        wordBreak: 'break-all',
+                        color: 'var(--ink-650)',
+                      }}
+                    >
+                      {selectedEvent.previousHash}
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

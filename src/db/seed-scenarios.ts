@@ -12,8 +12,9 @@ import type {
 
 /**
  * Seeds the complete MPCB RT-WQMS tender, Corrigendum 2,
- * and Synthetic Scenarios A (Nila Demo) and B (Kaveri Demo)
- * adhering strictly to the benchmark specifications in test-data/ground-truth/ground_truth_annotations.json.
+ * and Synthetic Scenarios A (Nila Demo Water Systems LLP) and B (Kaveri Demo Instrumentation LLP)
+ * adhering strictly to the benchmark specifications in test-data/ground-truth/ground_truth_annotations.json
+ * and the synthetic PDFs in test-data/synthetic/.
  */
 export async function seedBenchmarkScenarios(): Promise<{
   tenderId: string;
@@ -45,7 +46,7 @@ export async function seedBenchmarkScenarios(): Promise<{
     versionType: 'CORRIGENDUM',
     title: 'Corrigendum 2 (Tender ID: 2025_MPCB_1176492_1)',
     issuanceDate: '2025-02-10',
-    notes: 'Revised clause PQ4: Relaxed project experience thresholds and extended look-back window from 7 to 10 years',
+    notes: 'Revised clause PQ4: Relaxed project experience thresholds (₹8/5/4 Cr → ₹6/4/3 Cr) and extended look-back window from 7 to 10 years',
     sourceDocumentIds: [],
     createdAt: now,
   };
@@ -252,12 +253,12 @@ export async function seedBenchmarkScenarios(): Promise<{
     id: nilaCompanyId,
     workspaceId: DEFAULT_WORKSPACE_ID,
     name: 'Nila Demo Water Systems LLP',
-    legalName: 'Nila Demo Water Systems Limited Liability Partnership',
+    legalName: 'Nila Demo Water Systems LLP',
     businessType: 'LLP',
-    pan: 'AABFN1234E',
-    gstin: '27AABFN1234E1ZR',
-    registeredAddress: 'Plot 42, Electronics Zone, MIDC Mahape, Navi Mumbai, Maharashtra 400710',
-    incorporationDate: '2016-04-10',
+    pan: 'TEST-PAN-NOT-VALID',
+    gstin: 'TEST-GSTIN-NOT-VALID',
+    registeredAddress: 'Demo Industrial Estate, Test City, India',
+    incorporationDate: '2016-04-14',
     contactEmail: 'bids@nilawatersystems.demo',
     contactPhone: '+91 22 5550 1234',
     description: 'Specialist provider of automated river and industrial water quality monitoring systems.',
@@ -272,8 +273,8 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: nilaCompanyId,
       filename: '02_PAN_Placeholder_SYNTHETIC.pdf',
       category: 'PAN',
-      description: 'Permanent Account Number Card copy',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+      description: 'Permanent Account Number Card copy (Nila Demo Water Systems LLP)',
+      sha256Hash: 'e3429ce20b10954dc947f91e6d9484fcb30937dc8a416a70316759f43623d6b2',
       createdAt: now,
       updatedAt: now,
     },
@@ -283,8 +284,8 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: nilaCompanyId,
       filename: '03_GST_Registration_Placeholder_SYNTHETIC.pdf',
       category: 'GST_CERTIFICATE',
-      description: 'GST Registration Certificate',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b856',
+      description: 'GST Registration Certificate (Nila Demo Water Systems LLP)',
+      sha256Hash: '7d8be642c7dd910afe520c2a3e530c6323e26b952f22603ceaec9976d777491b',
       createdAt: now,
       updatedAt: now,
     },
@@ -294,10 +295,11 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: nilaCompanyId,
       filename: '05_CA_Turnover_Certificate_FY21-22_SYNTHETIC.pdf',
       category: 'CA_TURNOVER_CERTIFICATE',
+      financialMetric: 'TURNOVER',
       financialYear: 'FY 2021-22',
-      financialValue: 35_000_000, // 3.5 Cr
+      financialValue: 35_000_000, // ₹3.50 Cr
       description: 'Statutory CA Turnover Certificate FY 2021-22: ₹3.50 Crore',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b857',
+      sha256Hash: 'd9070579200a420a079b7c4529704ca25fb10884cfe6587dfb044596c9a6cee2',
       createdAt: now,
       updatedAt: now,
     },
@@ -307,10 +309,11 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: nilaCompanyId,
       filename: '05_CA_Turnover_Certificate_FY22-23_SYNTHETIC.pdf',
       category: 'CA_TURNOVER_CERTIFICATE',
+      financialMetric: 'TURNOVER',
       financialYear: 'FY 2022-23',
-      financialValue: 41_000_000, // 4.1 Cr
+      financialValue: 41_000_000, // ₹4.10 Cr
       description: 'Statutory CA Turnover Certificate FY 2022-23: ₹4.10 Crore',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b858',
+      sha256Hash: 'd9070579200a420a079b7c4529704ca25fb10884cfe6587dfb044596c9a6cee3',
       createdAt: now,
       updatedAt: now,
     },
@@ -320,10 +323,11 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: nilaCompanyId,
       filename: '05_CA_Turnover_Certificate_FY23-24_SYNTHETIC.pdf',
       category: 'CA_TURNOVER_CERTIFICATE',
+      financialMetric: 'TURNOVER',
       financialYear: 'FY 2023-24',
-      financialValue: 38_000_000, // 3.8 Cr (Average = 3.8 Cr)
+      financialValue: 38_000_000, // ₹3.80 Cr (Average = ₹3.80 Cr)
       description: 'Statutory CA Turnover Certificate FY 2023-24: ₹3.80 Crore',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b859',
+      sha256Hash: 'd9070579200a420a079b7c4529704ca25fb10884cfe6587dfb044596c9a6cee4',
       createdAt: now,
       updatedAt: now,
     },
@@ -333,10 +337,11 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: nilaCompanyId,
       filename: '12_Net_Worth_Certificate_FY21-22_SYNTHETIC.pdf',
       category: 'NET_WORTH_CERTIFICATE',
+      financialMetric: 'NET_WORTH',
       financialYear: 'FY 2021-22',
-      financialValue: 12_500_000, // +1.25 Cr
-      description: 'Audited Net Worth FY 2021-22 (Positive)',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b860',
+      financialValue: 12_000_000, // +₹1.20 Cr (per 12_Net_Worth_Certificate_SYNTHETIC.pdf)
+      description: 'Audited Net Worth FY 2021-22: ₹1.20 Crore (Positive)',
+      sha256Hash: 'fb4a3f6acf780921958f8a4950d8a1f283ccc696053fd31696a57fdd315f1c45',
       createdAt: now,
       updatedAt: now,
     },
@@ -346,10 +351,11 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: nilaCompanyId,
       filename: '12_Net_Worth_Certificate_FY22-23_SYNTHETIC.pdf',
       category: 'NET_WORTH_CERTIFICATE',
+      financialMetric: 'NET_WORTH',
       financialYear: 'FY 2022-23',
-      financialValue: 16_800_000, // +1.68 Cr
-      description: 'Audited Net Worth FY 2022-23 (Positive)',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b861',
+      financialValue: 14_500_000, // +₹1.45 Cr (per 12_Net_Worth_Certificate_SYNTHETIC.pdf)
+      description: 'Audited Net Worth FY 2022-23: ₹1.45 Crore (Positive)',
+      sha256Hash: 'fb4a3f6acf780921958f8a4950d8a1f283ccc696053fd31696a57fdd315f1c46',
       createdAt: now,
       updatedAt: now,
     },
@@ -359,10 +365,11 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: nilaCompanyId,
       filename: '12_Net_Worth_Certificate_FY23-24_SYNTHETIC.pdf',
       category: 'NET_WORTH_CERTIFICATE',
+      financialMetric: 'NET_WORTH',
       financialYear: 'FY 2023-24',
-      financialValue: 21_000_000, // +2.10 Cr
-      description: 'Audited Net Worth FY 2023-24 (Positive)',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b862',
+      financialValue: 16_200_000, // +₹1.62 Cr (per 12_Net_Worth_Certificate_SYNTHETIC.pdf)
+      description: 'Audited Net Worth FY 2023-24: ₹1.62 Crore (Positive)',
+      sha256Hash: 'fb4a3f6acf780921958f8a4950d8a1f283ccc696053fd31696a57fdd315f1c47',
       createdAt: now,
       updatedAt: now,
     },
@@ -373,7 +380,7 @@ export async function seedBenchmarkScenarios(): Promise<{
       filename: '11_Non_Blacklisting_Declaration_SYNTHETIC.pdf',
       category: 'NON_BLACKLISTING',
       description: 'Non-blacklisting declaration Annexure 10 on non-judicial stamp paper',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b863',
+      sha256Hash: 'd876ffb6da3a1f601bd15248bb0c232b20ad21b7e27f108d1a958b5ab52d7810',
       createdAt: now,
       updatedAt: now,
     },
@@ -383,34 +390,34 @@ export async function seedBenchmarkScenarios(): Promise<{
     {
       id: 'proj-nila-1',
       companyId: nilaCompanyId,
-      projectName: 'Continuous Ganga Basin Water Quality Monitoring Stations',
-      clientOrganization: 'National Mission for Clean Ganga (NMCG)',
-      projectValue: 63_000_000, // ₹6.3 Crore
+      projectName: 'Supply, installation and commissioning of RTWQMS and integrated software (BG-DEMO-WO-001)',
+      clientOrganization: 'Demo Municipal Water Authority',
+      projectValue: 63_000_000, // ₹6.30 Crore
       currency: 'INR',
       startDate: '2017-09-01',
-      completionDate: '2018-08-12', // 12 August 2018
+      completionDate: '2018-08-12', // 12 August 2018 (per ground_truth_annotations.json)
       completionStatus: 'COMPLETED',
       workCategory: 'Water Quality Monitoring',
       workOrderDocId: 'evi-nila-wo1',
       completionCertDocId: 'evi-nila-cc1',
-      description: 'Turnkey installation of 8 automated river water monitoring stations with telemetry.',
+      description: 'Supply, installation, testing, commissioning, O&M of water-quality monitoring stations, telemetry and integrated software dashboard.',
       createdAt: now,
       updatedAt: now,
     },
     {
       id: 'proj-nila-2',
       companyId: nilaCompanyId,
-      projectName: 'Krishna River Basin Industrial Effluent Monitoring Network',
-      clientOrganization: 'Karnataka State Pollution Control Board',
-      projectValue: 42_000_000, // ₹4.2 Crore
+      projectName: 'Installation, testing, commissioning and maintenance of river monitoring stations (BG-DEMO-WO-002)',
+      clientOrganization: 'Demo State Water Directorate',
+      projectValue: 42_000_000, // ₹4.20 Crore
       currency: 'INR',
       startDate: '2018-05-10',
-      completionDate: '2019-06-05', // 5 June 2019
+      completionDate: '2019-06-05', // 5 June 2019 (per ground_truth_annotations.json)
       completionStatus: 'COMPLETED',
       workCategory: 'Water Quality Monitoring',
       workOrderDocId: 'evi-nila-wo2',
       completionCertDocId: 'evi-nila-cc2',
-      description: 'Supply and commissioning of real-time multi-parameter water testing buoys.',
+      description: 'Supply and field integration of five real-time surface-water monitoring sites, telemetry and software integration.',
       createdAt: now,
       updatedAt: now,
     },
@@ -422,15 +429,15 @@ export async function seedBenchmarkScenarios(): Promise<{
     id: kaveriCompanyId,
     workspaceId: DEFAULT_WORKSPACE_ID,
     name: 'Kaveri Demo Instrumentation LLP',
-    legalName: 'Kaveri Demo Instrumentation Limited Liability Partnership',
+    legalName: 'Kaveri Demo Instrumentation LLP',
     businessType: 'LLP',
-    pan: 'AAKFK5678G',
-    gstin: '29AAKFK5678G1Z5',
+    pan: 'TEST-PAN-FAIL-NOT-VALID',
+    gstin: 'TEST-GSTIN-FAIL-NOT-VALID',
     registeredAddress: 'Unit 18, Peenya Industrial Area, Bengaluru, Karnataka 560058',
-    incorporationDate: '2019-02-15',
+    incorporationDate: '2019-02-02',
     contactEmail: 'contact@kaveri-demo.in',
     contactPhone: '+91 80 4433 2211',
-    description: 'Supplier of water sensory equipment and telemetry instruments.',
+    description: 'Synthetic entity used for negative eligibility testing and financial discrepancy verification.',
     createdAt: now,
     updatedAt: now,
   };
@@ -442,8 +449,8 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: kaveriCompanyId,
       filename: '01_Company_Profile_SYNTHETIC.pdf',
       category: 'PAN',
-      description: 'Kaveri PAN document',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b870',
+      description: 'Kaveri Demo Instrumentation LLP identity & PAN profile',
+      sha256Hash: '6b5802a197d3434fd8954ca64190d73daff44673864a58334ecc3254bcbeb5c5',
       createdAt: now,
       updatedAt: now,
     },
@@ -453,10 +460,11 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: kaveriCompanyId,
       filename: '02_CA_Turnover_Certificate_FY21-22_SYNTHETIC.pdf',
       category: 'CA_TURNOVER_CERTIFICATE',
+      financialMetric: 'TURNOVER',
       financialYear: 'FY 2021-22',
-      financialValue: 24_000_000, // ₹2.4 Cr
-      description: 'CA Certificate FY 2021-22',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b871',
+      financialValue: 24_000_000, // ₹2.40 Cr
+      description: 'CA Turnover Certificate FY 2021-22: ₹2.40 Crore',
+      sha256Hash: '2066d3d0820d225cf53485f4a2add7aef143ca9e79361798d5a0d9c0f982dc29',
       createdAt: now,
       updatedAt: now,
     },
@@ -466,52 +474,70 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: kaveriCompanyId,
       filename: '02_CA_Turnover_Certificate_FY22-23_SYNTHETIC.pdf',
       category: 'CA_TURNOVER_CERTIFICATE',
+      financialMetric: 'TURNOVER',
       financialYear: 'FY 2022-23',
-      financialValue: 22_000_000, // ₹2.2 Cr
-      description: 'CA Certificate FY 2022-23',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b872',
+      financialValue: 22_000_000, // ₹2.20 Cr
+      description: 'CA Turnover Certificate FY 2022-23: ₹2.20 Crore',
+      sha256Hash: '2066d3d0820d225cf53485f4a2add7aef143ca9e79361798d5a0d9c0f982dc30',
       createdAt: now,
       updatedAt: now,
     },
-    // CONFLICT: CA Certificate reports ₹2.6 Cr for FY 2023-24
+    // CONFLICT: CA Certificate reports ₹2.60 Cr for FY 2023-24
     {
       id: 'evi-kaveri-ca-2324',
       workspaceId: DEFAULT_WORKSPACE_ID,
       companyId: kaveriCompanyId,
       filename: '02_CA_Turnover_Certificate_FY23-24_SYNTHETIC.pdf',
       category: 'CA_TURNOVER_CERTIFICATE',
+      financialMetric: 'TURNOVER',
       financialYear: 'FY 2023-24',
-      financialValue: 26_000_000, // ₹2.6 Cr
+      financialValue: 26_000_000, // ₹2.60 Cr
       description: 'CA Turnover Certificate FY 2023-24 (Reports ₹2.60 Cr)',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b873',
+      sha256Hash: '2066d3d0820d225cf53485f4a2add7aef143ca9e79361798d5a0d9c0f982dc31',
       createdAt: now,
       updatedAt: now,
     },
-    // CONFLICT: Audited Financial Summary reports ₹2.1 Cr for FY 2023-24
+    // CONFLICT: Audited Financial Summary reports ₹2.10 Cr for FY 2023-24
     {
       id: 'evi-kaveri-audited-2324',
       workspaceId: DEFAULT_WORKSPACE_ID,
       companyId: kaveriCompanyId,
       filename: '03_Audited_Financial_Summary_FY23-24_SYNTHETIC.pdf',
       category: 'AUDITED_FINANCIALS',
+      financialMetric: 'TURNOVER',
       financialYear: 'FY 2023-24',
-      financialValue: 21_000_000, // ₹2.1 Cr - MISMATCH WITH CA CERTIFICATE!
-      description: 'Audited Balance Sheet FY 2023-24 (Reports ₹2.10 Cr)',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b874',
+      financialValue: 21_000_000, // ₹2.10 Cr — MISMATCH WITH CA CERTIFICATE (₹2.60 Cr)!
+      description: 'Audited Financial Summary FY 2023-24 (Reports ₹2.10 Cr)',
+      sha256Hash: '207eeb0a75f925534503e63ba1c1d6070028193d894b4fe2aa4892ac1d72565e',
       createdAt: now,
       updatedAt: now,
     },
-    // Negative net worth in one year
+    // Negative net worth per 03_Audited_Financial_Summary_MISMATCH_SYNTHETIC.pdf
+    {
+      id: 'evi-kaveri-networth-2122',
+      workspaceId: DEFAULT_WORKSPACE_ID,
+      companyId: kaveriCompanyId,
+      filename: '03_Audited_Financial_NetWorth_FY21-22_SYNTHETIC.pdf',
+      category: 'NET_WORTH_CERTIFICATE',
+      financialMetric: 'NET_WORTH',
+      financialYear: 'FY 2021-22',
+      financialValue: -2_000_000, // -₹0.20 Cr (Negative Net Worth in FY 2021-22 per synthetic PDF)
+      description: 'Audited Financial Summary FY 2021-22 (Negative Net Worth: -₹0.20 Cr)',
+      sha256Hash: '207eeb0a75f925534503e63ba1c1d6070028193d894b4fe2aa4892ac1d72565f',
+      createdAt: now,
+      updatedAt: now,
+    },
     {
       id: 'evi-kaveri-networth-2223',
       workspaceId: DEFAULT_WORKSPACE_ID,
       companyId: kaveriCompanyId,
       filename: '03_Audited_Financial_NetWorth_FY22-23_SYNTHETIC.pdf',
       category: 'NET_WORTH_CERTIFICATE',
+      financialMetric: 'NET_WORTH',
       financialYear: 'FY 2022-23',
-      financialValue: -1_500_000, // Negative Net Worth: -₹15 Lakh
-      description: 'Financial Summary FY 2022-23 (Negative Net Worth)',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b875',
+      financialValue: 1_000_000, // +₹0.10 Cr
+      description: 'Audited Financial Summary FY 2022-23 (+₹0.10 Cr)',
+      sha256Hash: '207eeb0a75f925534503e63ba1c1d6070028193d894b4fe2aa4892ac1d725660',
       createdAt: now,
       updatedAt: now,
     },
@@ -521,23 +547,11 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: kaveriCompanyId,
       filename: '03_Audited_Financial_NetWorth_FY23-24_SYNTHETIC.pdf',
       category: 'NET_WORTH_CERTIFICATE',
+      financialMetric: 'NET_WORTH',
       financialYear: 'FY 2023-24',
-      financialValue: 4_500_000, // +₹45 Lakh
-      description: 'Financial Summary FY 2023-24',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b876',
-      createdAt: now,
-      updatedAt: now,
-    },
-    {
-      id: 'evi-kaveri-networth-2122',
-      workspaceId: DEFAULT_WORKSPACE_ID,
-      companyId: kaveriCompanyId,
-      filename: '03_Audited_Financial_NetWorth_FY21-22_SYNTHETIC.pdf',
-      category: 'NET_WORTH_CERTIFICATE',
-      financialYear: 'FY 2021-22',
-      financialValue: 2_000_000, // +₹20 Lakh
-      description: 'Financial Summary FY 2021-22',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b877',
+      financialValue: 2_000_000, // +₹0.20 Cr
+      description: 'Audited Financial Summary FY 2023-24 (+₹0.20 Cr)',
+      sha256Hash: '207eeb0a75f925534503e63ba1c1d6070028193d894b4fe2aa4892ac1d725661',
       createdAt: now,
       updatedAt: now,
     },
@@ -547,27 +561,27 @@ export async function seedBenchmarkScenarios(): Promise<{
       companyId: kaveriCompanyId,
       filename: '06_Non_Blacklisting_Declaration_SYNTHETIC.pdf',
       category: 'NON_BLACKLISTING',
-      description: 'Declaration of Non-Blacklisting',
-      sha256Hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b878',
+      description: 'Declaration of Non-Blacklisting (Kaveri Demo Instrumentation LLP)',
+      sha256Hash: '44b71a188803c1fb41d237d62d83e2ca84940c8f77dcdae234e4d5ec427a12e3',
       createdAt: now,
       updatedAt: now,
     },
   ];
 
-  // Kaveri only has 1 project of ₹3.5 Cr (fails both original and amended criteria)
+  // Kaveri only has 1 project of ₹3.50 Cr (fails both original and amended criteria)
   const kaveriProjects: ProjectExperience[] = [
     {
       id: 'proj-kaveri-1',
       companyId: kaveriCompanyId,
-      projectName: 'Cauvery River Sensor Grid',
-      clientOrganization: 'Tamil Nadu Pollution Control Board',
-      projectValue: 35_000_000, // ₹3.5 Crore
+      projectName: 'Supply and installation of basic water monitoring equipment (BG-FAIL-WO-001)',
+      clientOrganization: 'Demo District Water Office',
+      projectValue: 35_000_000, // ₹3.50 Crore
       currency: 'INR',
-      startDate: '2020-01-10',
-      completionDate: '2021-03-20',
+      startDate: '2021-04-11',
+      completionDate: '2022-09-30',
       completionStatus: 'COMPLETED',
       workCategory: 'Water Quality Monitoring',
-      description: 'Installation of sensor nodes along the river basin.',
+      description: 'Limited supply and installation only; single project at ₹3.50 Cr is below both original and revised thresholds.',
       createdAt: now,
       updatedAt: now,
     },
@@ -612,7 +626,7 @@ export async function seedBenchmarkScenarios(): Promise<{
     eventType: 'WORKSPACE_RESET',
     entityType: 'Seed',
     entityId: mpcbTenderDbId,
-    details: 'Seeded MPCB RT-WQMS benchmark tender with Nila Demo (Scenario A) and Kaveri Demo (Scenario B)',
+    details: 'Seeded MPCB RT-WQMS benchmark tender with Nila Demo Water Systems LLP (Scenario A) and Kaveri Demo Instrumentation LLP (Scenario B)',
   });
 
   return {
@@ -623,7 +637,7 @@ export async function seedBenchmarkScenarios(): Promise<{
 }
 
 /**
- * Maps evidence for Scenario A (Nila Demo) to MPCB tender requirements.
+ * Maps evidence for Scenario A (Nila Demo Water Systems LLP) to MPCB tender requirements.
  */
 export async function mapScenarioAEvidence(tenderId: string, companyId: string): Promise<void> {
   const reqs = await db.requirements.where('tenderId').equals(tenderId).toArray();
@@ -666,7 +680,7 @@ export async function mapScenarioAEvidence(tenderId: string, companyId: string):
 }
 
 /**
- * Maps evidence for Scenario B (Kaveri Demo) to MPCB tender requirements.
+ * Maps evidence for Scenario B (Kaveri Demo Instrumentation LLP) to MPCB tender requirements.
  */
 export async function mapScenarioBEvidence(tenderId: string, companyId: string): Promise<void> {
   const reqs = await db.requirements.where('tenderId').equals(tenderId).toArray();
@@ -679,7 +693,7 @@ export async function mapScenarioBEvidence(tenderId: string, companyId: string):
       const panDoc = docs.find((d) => d.category === 'PAN');
       if (panDoc) mappingsToCreate.push({ reqId: r.id, docId: panDoc.id });
     } else if (r.id === 'req-mpcb-turnover') {
-      // Maps both CA Certificate and Audited Financials for FY 23-24 to trigger conflict!
+      // Maps both CA Certificate (₹2.60 Cr) and Audited Financials (₹2.10 Cr) for FY 2023-24 to trigger conflict!
       const turnoverDocs = docs.filter(
         (d) => d.category === 'CA_TURNOVER_CERTIFICATE' || d.category === 'AUDITED_FINANCIALS'
       );

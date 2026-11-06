@@ -39,45 +39,105 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [removeToast]
   );
 
-  const success = useCallback((title: string, message?: string) => showToast({ type: 'success', title, message }), [showToast]);
-  const error = useCallback((title: string, message?: string) => showToast({ type: 'error', title, message }), [showToast]);
-  const warning = useCallback((title: string, message?: string) => showToast({ type: 'warning', title, message }), [showToast]);
-  const info = useCallback((title: string, message?: string) => showToast({ type: 'info', title, message }), [showToast]);
+  const success = useCallback(
+    (title: string, message?: string) => showToast({ type: 'success', title, message }),
+    [showToast]
+  );
+  const error = useCallback(
+    (title: string, message?: string) => showToast({ type: 'error', title, message }),
+    [showToast]
+  );
+  const warning = useCallback(
+    (title: string, message?: string) => showToast({ type: 'warning', title, message }),
+    [showToast]
+  );
+  const info = useCallback(
+    (title: string, message?: string) => showToast({ type: 'info', title, message }),
+    [showToast]
+  );
 
   return (
     <ToastContext.Provider value={{ showToast, success, error, warning, info }}>
       {children}
-      {/* Toast container */}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col space-y-2 max-w-sm w-full pointer-events-none">
+      {/* Polite live region for toasts; never steals focus */}
+      <div
+        role="region"
+        aria-label="Notifications"
+        aria-live="polite"
+        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"
+      >
         {toasts.map((toast) => {
-          let icon = <Info className="w-5 h-5 text-blue-500" />;
-          let bg = 'bg-white border-slate-200';
+          let icon = <Info size={17} color="var(--status-review-text)" />;
+          let borderColor = 'var(--status-review-border)';
+          let accentBar = 'var(--status-review-text)';
+
           if (toast.type === 'success') {
-            icon = <CheckCircle2 className="w-5 h-5 text-emerald-500" />;
-            bg = 'bg-white border-emerald-200';
+            icon = <CheckCircle2 size={17} color="var(--status-pass-text)" />;
+            borderColor = 'var(--status-pass-border)';
+            accentBar = 'var(--status-pass-text)';
           } else if (toast.type === 'error') {
-            icon = <AlertCircle className="w-5 h-5 text-rose-500" />;
-            bg = 'bg-white border-rose-200';
+            icon = <AlertCircle size={17} color="var(--status-fail-text)" />;
+            borderColor = 'var(--status-fail-border)';
+            accentBar = 'var(--status-fail-text)';
           } else if (toast.type === 'warning') {
-            icon = <AlertTriangle className="w-5 h-5 text-amber-500" />;
-            bg = 'bg-white border-amber-200';
+            icon = <AlertTriangle size={17} color="var(--status-missing-text)" />;
+            borderColor = 'var(--status-missing-border)';
+            accentBar = 'var(--status-missing-text)';
           }
 
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto p-4 rounded-xl border shadow-lg flex items-start space-x-3 transition-all ${bg}`}
+              role="status"
+              className="pointer-events-auto flex items-start gap-3"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                border: `1px solid ${borderColor}`,
+                borderLeft: `4px solid ${accentBar}`,
+                borderRadius: 'var(--radius-md)',
+                boxShadow: 'var(--shadow-popover)',
+                padding: '12px 14px',
+              }}
             >
-              <div className="shrink-0 mt-0.5">{icon}</div>
+              <div className="shrink-0 mt-0.5" aria-hidden="true">
+                {icon}
+              </div>
               <div className="flex-1 min-w-0">
-                <h4 className="text-sm font-semibold text-slate-900">{toast.title}</h4>
-                {toast.message && <p className="text-xs text-slate-500 mt-0.5">{toast.message}</p>}
+                <div
+                  style={{
+                    fontSize: 'var(--type-sm)',
+                    fontWeight: 600,
+                    color: 'var(--color-text-primary)',
+                  }}
+                >
+                  {toast.title}
+                </div>
+                {toast.message && (
+                  <p
+                    style={{
+                      fontSize: 'var(--type-xs)',
+                      color: 'var(--color-text-secondary)',
+                      marginTop: 2,
+                      marginBottom: 0,
+                    }}
+                  >
+                    {toast.message}
+                  </p>
+                )}
               </div>
               <button
+                type="button"
                 onClick={() => removeToast(toast.id)}
-                className="text-slate-400 hover:text-slate-600 rounded-md p-0.5 cursor-pointer"
+                aria-label="Dismiss notification"
+                style={{
+                  backgroundColor: 'transparent',
+                  border: 'none',
+                  color: 'var(--ink-500)',
+                  padding: 2,
+                  cursor: 'pointer',
+                }}
               >
-                <X className="w-4 h-4" />
+                <X size={15} />
               </button>
             </div>
           );

@@ -18,25 +18,103 @@ export function Card({
   noPadding = false,
 }: CardProps) {
   return (
-    <div
-      className={`bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden ${className}`}
+    <section
+      className={`overflow-hidden ${className}`}
+      style={{
+        backgroundColor: 'var(--color-surface)',
+        border: '1px solid var(--color-border)',
+        borderRadius: 'var(--radius-md)',
+      }}
     >
       {(title || action) && (
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div
+          style={{
+            padding: '14px 20px',
+            borderBottom: '1px solid var(--color-border-subtle)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            flexWrap: 'wrap',
+          }}
+        >
           <div>
             {title && (
-              <h3 className="text-base font-semibold text-slate-900 tracking-tight">
+              <h2
+                style={{
+                  fontSize: 'var(--type-body-lg)',
+                  fontWeight: 600,
+                  color: 'var(--color-text-primary)',
+                  lineHeight: 1.3,
+                  margin: 0,
+                }}
+              >
                 {title}
-              </h3>
+              </h2>
             )}
             {subtitle && (
-              <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+              <p
+                style={{
+                  fontSize: 'var(--type-xs)',
+                  color: 'var(--color-text-secondary)',
+                  marginTop: 2,
+                  marginBottom: 0,
+                }}
+              >
+                {subtitle}
+              </p>
             )}
           </div>
-          {action && <div className="flex items-center space-x-2">{action}</div>}
+          {action && <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{action}</div>}
         </div>
       )}
-      <div className={noPadding ? '' : 'p-5'}>{children}</div>
+      <div style={{ padding: noPadding ? 0 : 20 }}>{children}</div>
+    </section>
+  );
+}
+
+interface PageHeaderProps {
+  title: string;
+  description?: string;
+  actions?: React.ReactNode;
+  meta?: React.ReactNode;
+}
+
+export function PageHeader({ title, description, actions, meta }: PageHeaderProps) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        gap: 16,
+        paddingBottom: 16,
+        borderBottom: '1px solid var(--color-border-subtle)',
+      }}
+    >
+      <div style={{ minWidth: 240, flex: 1 }}>
+        {meta && <div style={{ marginBottom: 6 }}>{meta}</div>}
+        <h1 className="page-title">{title}</h1>
+        {description && (
+          <p
+            style={{
+              fontSize: 'var(--type-ui)',
+              color: 'var(--color-text-secondary)',
+              marginTop: 4,
+              marginBottom: 0,
+              maxWidth: '72ch',
+            }}
+          >
+            {description}
+          </p>
+        )}
+      </div>
+      {actions && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+          {actions}
+        </div>
+      )}
     </div>
   );
 }
@@ -46,10 +124,6 @@ interface StatCardProps {
   value: string | number;
   subtext?: string;
   icon?: React.ReactNode;
-  trend?: {
-    value: string;
-    isPositive?: boolean;
-  };
   highlightColor?: 'default' | 'emerald' | 'rose' | 'amber' | 'indigo';
 }
 
@@ -57,39 +131,157 @@ export function StatCard({
   label,
   value,
   subtext,
-  icon,
   highlightColor = 'default',
 }: StatCardProps) {
-  let badgeColor = 'bg-slate-50 text-slate-600 border-slate-200';
-  if (highlightColor === 'emerald')
-    badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-100';
-  if (highlightColor === 'rose')
-    badgeColor = 'bg-rose-50 text-rose-700 border-rose-100';
-  if (highlightColor === 'amber')
-    badgeColor = 'bg-amber-50 text-amber-700 border-amber-100';
-  if (highlightColor === 'indigo')
-    badgeColor = 'bg-indigo-50 text-indigo-700 border-indigo-100';
+  let accentColor = 'var(--ink-950)';
+  if (highlightColor === 'emerald') accentColor = 'var(--status-pass-text)';
+  if (highlightColor === 'rose') accentColor = 'var(--status-fail-text)';
+  if (highlightColor === 'amber') accentColor = 'var(--status-missing-text)';
+  if (highlightColor === 'indigo') accentColor = 'var(--status-review-text)';
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
-          {label}
-        </span>
-        {icon && (
-          <div
-            className={`w-8 h-8 rounded-lg flex items-center justify-center border ${badgeColor}`}
-          >
-            {icon}
-          </div>
-        )}
-      </div>
-      <div className="mt-3">
-        <div className="text-2xl font-bold text-slate-900 tracking-tight">
+    <div
+      style={{
+        backgroundColor: 'var(--color-surface)',
+        border: '1px solid var(--color-border)',
+        borderRadius: 'var(--radius-md)',
+        padding: '14px 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+      }}
+    >
+      <span
+        style={{
+          fontSize: 'var(--type-xs)',
+          fontWeight: 600,
+          color: 'var(--color-text-secondary)',
+          textTransform: 'uppercase',
+          letterSpacing: '0.03em',
+        }}
+      >
+        {label}
+      </span>
+      <div style={{ marginTop: 6 }}>
+        <div
+          className="tabular-nums"
+          style={{
+            fontSize: 'var(--type-h2)',
+            fontWeight: 600,
+            color: accentColor,
+            lineHeight: 1.2,
+          }}
+        >
           {value}
         </div>
-        {subtext && <p className="text-xs text-slate-500 mt-1">{subtext}</p>}
+        {subtext && (
+          <p
+            style={{
+              fontSize: 'var(--type-xs)',
+              color: 'var(--color-text-muted)',
+              marginTop: 4,
+              marginBottom: 0,
+            }}
+          >
+            {subtext}
+          </p>
+        )}
       </div>
+    </div>
+  );
+}
+
+export interface KpiMetricItem {
+  label: string;
+  value: string | number;
+  subtext?: string;
+  tone?: 'default' | 'pass' | 'fail' | 'missing' | 'conflict' | 'review';
+  onClick?: () => void;
+}
+
+export function KpiStrip({ items }: { items: KpiMetricItem[] }) {
+  const getToneColor = (tone?: KpiMetricItem['tone']) => {
+    switch (tone) {
+      case 'pass':
+        return 'var(--status-pass-text)';
+      case 'fail':
+        return 'var(--status-fail-text)';
+      case 'missing':
+        return 'var(--status-missing-text)';
+      case 'conflict':
+        return 'var(--status-conflict-text)';
+      case 'review':
+        return 'var(--status-review-text)';
+      default:
+        return 'var(--ink-950)';
+    }
+  };
+
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))',
+        backgroundColor: 'var(--color-surface)',
+        border: '1px solid var(--color-border)',
+        borderRadius: 'var(--radius-md)',
+        overflow: 'hidden',
+      }}
+    >
+      {items.map((item, idx) => {
+        const Wrapper = item.onClick ? 'button' : 'div';
+        return (
+          <Wrapper
+            key={item.label}
+            type={item.onClick ? 'button' : undefined}
+            onClick={item.onClick}
+            style={{
+              padding: '14px 18px',
+              textAlign: 'left',
+              backgroundColor: 'transparent',
+              border: 'none',
+              borderRight: idx < items.length - 1 ? '1px solid var(--color-border-subtle)' : 'none',
+              borderBottom: '1px solid var(--color-border-subtle)',
+              cursor: item.onClick ? 'pointer' : 'default',
+            }}
+          >
+            <div
+              style={{
+                fontSize: 'var(--type-xs)',
+                fontWeight: 600,
+                color: 'var(--color-text-secondary)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.03em',
+              }}
+            >
+              {item.label}
+            </div>
+            <div
+              className="tabular-nums"
+              style={{
+                fontSize: 'var(--type-h2)',
+                fontWeight: 600,
+                color: getToneColor(item.tone),
+                marginTop: 4,
+                lineHeight: 1.2,
+              }}
+            >
+              {item.value}
+            </div>
+            {item.subtext && (
+              <div
+                style={{
+                  fontSize: 'var(--type-xs)',
+                  color: 'var(--color-text-muted)',
+                  marginTop: 3,
+                }}
+              >
+                {item.subtext}
+              </div>
+            )}
+          </Wrapper>
+        );
+      })}
     </div>
   );
 }
@@ -108,17 +300,55 @@ export function EmptyState({
   action,
 }: EmptyStateProps) {
   return (
-    <div className="text-center py-12 px-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50">
+    <div
+      style={{
+        textAlign: 'center',
+        padding: '36px 20px',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid var(--color-border)',
+        backgroundColor: 'var(--color-surface)',
+      }}
+    >
       {icon && (
-        <div className="mx-auto w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 shadow-2xs mb-3">
+        <div
+          aria-hidden="true"
+          style={{
+            margin: '0 auto 12px',
+            width: 40,
+            height: 40,
+            borderRadius: 'var(--radius-sm)',
+            backgroundColor: 'var(--surface-2)',
+            border: '1px solid var(--color-border-subtle)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--ink-650)',
+          }}
+        >
           {icon}
         </div>
       )}
-      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-      <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+      <h3
+        style={{
+          fontSize: 'var(--type-body)',
+          fontWeight: 600,
+          color: 'var(--color-text-primary)',
+          margin: 0,
+        }}
+      >
+        {title}
+      </h3>
+      <p
+        style={{
+          fontSize: 'var(--type-sm)',
+          color: 'var(--color-text-secondary)',
+          margin: '6px auto 0',
+          maxWidth: 440,
+        }}
+      >
         {description}
       </p>
-      {action && <div className="mt-4">{action}</div>}
+      {action && <div style={{ marginTop: 16 }}>{action}</div>}
     </div>
   );
 }

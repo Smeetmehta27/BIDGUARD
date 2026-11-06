@@ -1,1 +1,521 @@
-﻿/* BIDGUARD styles are built with Tailwind utility classes. */
+/* ==========================================================================
+   BIDGUARD — EVIDENCE LEDGER DESIGN SYSTEM
+   Authoritative Token Architecture (Primitive -> Semantic -> Component)
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVE TOKENS
+     ------------------------------------------------------------------------ */
+  /* Ink & Neutral Text Palette */
+  --ink-950: #172A32;
+  --ink-800: #2F4147;
+  --ink-650: #53635D;
+  --ink-500: #6F7C76;
+
+  /* Pine Brand & Action Palette */
+  --pine-900: #133830;
+  --pine-800: #1D4B45;
+  --pine-700: #245A53;
+  --pine-600: #2E7066;
+  --pine-100: #EAF1ED;
+  --pine-050: #F3F7F4;
+
+  /* Surfaces & Canvas */
+  --canvas:    #F5F7F4;
+  --surface-1: #FFFFFF;
+  --surface-2: #F0F3F0;
+  --surface-3: #E9EEEA;
+  --white:     #FFFFFF;
+
+  /* Borders & Focus */
+  --border-subtle:  #E5EAE6;
+  --border-default: #D7E0DA;
+  --border-strong:  #B9C7BF;
+  --focus-ring:     #3C8277;
+
+  /* Typography Scale */
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+
+  --type-xs:      12px;
+  --type-sm:      13px;
+  --type-ui:      14px;
+  --type-body:    15px;
+  --type-body-lg: 16px;
+  --type-h3:      18px;
+  --type-h2:      21px;
+  --type-h1:      25px;
+  --type-display: 30px;
+
+  /* Legacy alias support */
+  --text-xs:      var(--type-xs);
+  --text-sm:      var(--type-sm);
+  --text-ui:      var(--type-ui);
+  --text-body:    var(--type-body);
+  --text-body-lg: var(--type-body-lg);
+  --text-h3:      var(--type-h3);
+  --text-h2:      var(--type-h2);
+  --text-h1:      var(--type-h1);
+  --text-display: var(--type-display);
+
+  /* Spacing Scale (4px base, 8px rhythm) */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Shape & Radius Scale */
+  --radius-xs:   4px;
+  --radius-sm:   6px;
+  --radius-md:   8px;
+  --radius-lg:   10px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-popover: 0 4px 12px rgba(23, 42, 50, 0.08), 0 1px 2px rgba(23, 42, 50, 0.04);
+  --shadow-dialog:  0 12px 32px rgba(23, 42, 50, 0.14), 0 2px 6px rgba(23, 42, 50, 0.06);
+
+  /* ------------------------------------------------------------------------
+     2. SEMANTIC TOKENS
+     ------------------------------------------------------------------------ */
+  --color-page:                 var(--canvas);
+  --color-surface:              var(--surface-1);
+  --color-surface-muted:        var(--surface-2);
+  --color-surface-disabled:     var(--surface-3);
+  --color-text-primary:         var(--ink-950);
+  --color-text-secondary:       var(--ink-650);
+  --color-text-muted:           var(--ink-500);
+  --color-action-primary:       var(--pine-700);
+  --color-action-primary-hover: var(--pine-800);
+  --color-action-subtle:        var(--pine-100);
+  --color-border:               var(--border-default);
+  --color-border-subtle:        var(--border-subtle);
+  --color-border-strong:        var(--border-strong);
+  --color-focus:                var(--focus-ring);
+
+  /* Compliance Status Tokens */
+  --status-pass-text:       #176B4B;
+  --status-pass-bg:         #EAF4EE;
+  --status-pass-border:     #C9E4D3;
+
+  --status-fail-text:       #A33132;
+  --status-fail-bg:         #FCEDEE;
+  --status-fail-border:     #F0C9CC;
+
+  --status-missing-text:    #845A17;
+  --status-missing-bg:      #FBF3E5;
+  --status-missing-border:  #EEDDB9;
+
+  --status-expired-text:    #8C4F25;
+  --status-expired-bg:      #FFF1E8;
+  --status-expired-border:  #F2D6C3;
+
+  --status-conflict-text:   #68499B;
+  --status-conflict-bg:     #F3EFFA;
+  --status-conflict-border: #DDD2F1;
+
+  --status-review-text:     #315F86;
+  --status-review-bg:       #EDF4FA;
+  --status-review-border:   #D1E1EF;
+
+  --status-none-text:       #58655F;
+  --status-none-bg:         #EFF2F0;
+  --status-none-border:     #DCE3DE;
+
+  /* ------------------------------------------------------------------------
+     3. COMPONENT & SHELL TOKENS
+     ------------------------------------------------------------------------ */
+  --sidebar-w:         240px;
+  --topbar-h:          60px;
+  --content-px:        32px;
+  --content-py:        24px;
+  --section-gap:       24px;
+
+  --btn-height-sm:     32px;
+  --btn-height-md:     38px;
+  --btn-height-lg:     42px;
+  --input-height:      40px;
+  --table-row-h:       50px;
+  --table-row-compact: 40px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --content-px: 16px;
+    --content-py: 16px;
+    --section-gap: 16px;
+  }
+}
+
+/* ==========================================================================
+   BASE & RESET
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-page);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--type-body);
+  line-height: 1.55;
+}
+
+/* Technical identifiers & code */
+.font-mono,
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Tabular numerals for financial values, counts, dates and table columns */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visible keyboard focus indication */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Skip to content link for keyboard accessibility */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  background-color: var(--pine-700);
+  color: var(--white);
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: var(--type-ui);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY CLASSES
+   ========================================================================== */
+
+.page-title {
+  font-size: var(--type-h1);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.section-title {
+  font-size: var(--type-h2);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-text-primary);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.panel-title {
+  font-size: var(--type-h3);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.text-label {
+  font-size: var(--type-sm);
+  font-weight: 600;
+  color: var(--ink-800);
+  line-height: 1.4;
+}
+
+.text-helper {
+  font-size: var(--type-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   FORM CONTROLS
+   ========================================================================== */
+
+.field-label {
+  display: block;
+  font-size: var(--type-sm);
+  font-weight: 600;
+  color: var(--ink-800);
+  margin-bottom: 6px;
+}
+
+.input-ledger,
+.select-ledger,
+.textarea-ledger {
+  display: block;
+  width: 100%;
+  min-height: var(--input-height);
+  padding: 7px 12px;
+  font-family: var(--font-sans);
+  font-size: var(--type-ui);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  line-height: 1.4;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.textarea-ledger {
+  min-height: 80px;
+  padding: 8px 12px;
+  line-height: 1.5;
+}
+
+.input-ledger::placeholder,
+.textarea-ledger::placeholder {
+  color: var(--color-text-muted);
+}
+
+.input-ledger:focus,
+.select-ledger:focus,
+.textarea-ledger:focus {
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 2px rgba(60, 130, 119, 0.2);
+}
+
+.input-ledger:disabled,
+.select-ledger:disabled,
+.textarea-ledger:disabled {
+  background-color: var(--color-surface-disabled);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   DATA TABLES — FIRST-CLASS EVIDENCE LEDGER COMPONENT
+   ========================================================================== */
+
+.ledger-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background-color: var(--color-surface);
+}
+
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-ui);
+  color: var(--color-text-primary);
+  text-align: left;
+}
+
+.ledger-table thead tr {
+  background-color: var(--color-surface-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ledger-table thead th {
+  padding: 9px 11px;
+  font-size: var(--type-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ledger-table thead th.num,
+.ledger-table tbody td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-table tbody tr {
+  border-bottom: 1px solid var(--color-border-subtle);
+  min-height: var(--table-row-h);
+  transition: background-color 120ms ease;
+}
+
+.ledger-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ledger-table tbody tr:hover {
+    background-color: var(--pine-050);
+  }
+}
+
+.ledger-table tbody tr.row-selected {
+  background-color: var(--pine-100);
+}
+
+.ledger-table tbody td {
+  padding: 10px 11px;
+  vertical-align: middle;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   SURFACES, PANELS, AND DIVIDERS
+   ========================================================================== */
+
+.ledger-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.ledger-section-divider {
+  border: 0;
+  border-top: 1px solid var(--color-border-subtle);
+  margin: var(--space-6) 0;
+}
+
+.trace-chain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-xs);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+.trace-chain-step {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface-muted);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--ink-800);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   COMPLIANCE STATUS HELPERS
+   ========================================================================== */
+
+.status-pass {
+  color: var(--status-pass-text);
+  background-color: var(--status-pass-bg);
+  border-color: var(--status-pass-border);
+}
+.status-fail {
+  color: var(--status-fail-text);
+  background-color: var(--status-fail-bg);
+  border-color: var(--status-fail-border);
+}
+.status-missing {
+  color: var(--status-missing-text);
+  background-color: var(--status-missing-bg);
+  border-color: var(--status-missing-border);
+}
+.status-expired {
+  color: var(--status-expired-text);
+  background-color: var(--status-expired-bg);
+  border-color: var(--status-expired-border);
+}
+.status-conflict {
+  color: var(--status-conflict-text);
+  background-color: var(--status-conflict-bg);
+  border-color: var(--status-conflict-border);
+}
+.status-review {
+  color: var(--status-review-text);
+  background-color: var(--status-review-bg);
+  border-color: var(--status-review-border);
+}
+.status-none {
+  color: var(--status-none-text);
+  background-color: var(--status-none-bg);
+  border-color: var(--status-none-border);
+}
+
+/* ==========================================================================
+   REDUCED MOTION SUPPORT
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-500);
+}
+
+/* Prevent grid & flex children from overflowing viewport */
+section, .ledger-panel, .grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+/* Text truncation and responsive table column helpers */
+.truncate-single {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 1199px) {
+  .col-hide-lg {
+    display: none !important;
+  }
+}
+
+@media (max-width: 899px) {
+  .col-hide-md {
+    display: none !important;
+  }
+}

@@ -27,3 +27,4 @@ describe('Indian Currency Normalization', () => {
     expect(formatIndianCurrency(150000, { compact: false, symbol: true })).toBe('₹1,50,000');
   });
 });
+

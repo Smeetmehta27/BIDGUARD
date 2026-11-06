@@ -211,6 +211,18 @@ export type EvidenceCategory =
   | 'ITR_ACKNOWLEDGEMENT'
   | 'OTHER';
 
+/**
+ * Typed financial metric discriminator for EvidenceDocument.financialValue.
+ * Prevents cross-metric contamination (e.g. treating a Work Order contract value
+ * or Net Worth figure as annual turnover, or treating turnover as net worth).
+ */
+export type FinancialMetricType =
+  | 'TURNOVER'
+  | 'NET_WORTH'
+  | 'CONTRACT_VALUE'
+  | 'SOLVENCY'
+  | 'OTHER';
+
 export interface EvidenceDocument {
   id: string;
   workspaceId: string;
@@ -220,7 +232,8 @@ export interface EvidenceDocument {
   financialYear?: string; // e.g. "FY 2023-24"
   issueDate?: string;
   expiryDate?: string;
-  financialValue?: number; // e.g. turnover or net worth reported in INR
+  financialValue?: number; // Monetary value in INR qualified by financialMetric
+  financialMetric?: FinancialMetricType; // Explicit metric classification for financialValue
   description?: string;
   sha256Hash: string;
   fileBlob?: Blob;
@@ -296,7 +309,8 @@ export interface ValidationResult {
   requirementVersionId: string;
   status: ComplianceStatus;
   explanation: string;
-  evidenceDocumentIds: string[];
+  evidenceDocumentIds: string[]; // Strictly EvidenceDocument IDs
+  projectExperienceIds?: string[]; // Associated ProjectExperience IDs when evaluating experience rules
   calculationDetails?: CalculationDetails;
   warnings: string[];
   evaluatedAt: string;

@@ -100,3 +100,4 @@ export function formatIndianCurrency(
 
   return `${sign}${prefix}${result}`;
 }
+

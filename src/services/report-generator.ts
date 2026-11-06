@@ -1,6 +1,8 @@
 import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import type {
   Company,
+  EvidenceDocument,
+  ProjectExperience,
   RequirementWithVersion,
   Tender,
   ValidationResult,
@@ -14,7 +16,25 @@ export interface VerificationReportData {
   summary: ValidationSummary;
   requirements: RequirementWithVersion[];
   results: ValidationResult[];
+  evidenceDocuments?: EvidenceDocument[];
+  projects?: ProjectExperience[];
   generatedAt: string;
+}
+
+/**
+ * Normalizes Unicode symbols (such as Indian Rupee ₹, bullets •, arrows →, and dashes —)
+ * into WinAnsi-safe ASCII equivalents so StandardFonts.Helvetica in pdf-lib never throws
+ * encoding errors on Indian procurement clauses or currency strings.
+ */
+function sanitizePdfText(input: string): string {
+  return (input || "")
+    .replace(/₹\s*/g, "INR ")
+    .replace(/[•·]/g, "-")
+    .replace(/[—–]/g, "-")
+    .replace(/→/g, "->")
+    .replace(/[“”]/g, "\"")
+    .replace(/[‘’]/g, "'")
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
 }
 
 export async function generateVerificationReportPdf(
@@ -101,7 +121,7 @@ export async function generateVerificationReportPdf(
   ];
 
   for (const line of tenderMeta) {
-    currentPage.drawText(line, {
+    currentPage.drawText(sanitizePdfText(line), {
       x: margin + 5,
       y,
       size: 9,
@@ -129,7 +149,7 @@ export async function generateVerificationReportPdf(
       `Registered Address: ${c.registeredAddress || 'N/A'}`,
     ];
     for (const line of companyMeta) {
-      currentPage.drawText(line, {
+      currentPage.drawText(sanitizePdfText(line), {
         x: margin + 5,
         y,
         size: 9,
@@ -234,7 +254,7 @@ export async function generateVerificationReportPdf(
 
     // Requirement Title
     const titleText = `${i + 1}. ${req.title.substring(0, 70)}`;
-    currentPage.drawText(titleText, {
+    currentPage.drawText(sanitizePdfText(titleText), {
       x: margin + 8,
       y: y - 16,
       size: 9.5,
@@ -263,7 +283,7 @@ export async function generateVerificationReportPdf(
       .replace(/\n/g, ' ')
       .substring(0, 160);
 
-    currentPage.drawText(expText, {
+    currentPage.drawText(sanitizePdfText(expText), {
       x: margin + 8,
       y: y - 32,
       size: 8,
@@ -271,9 +291,20 @@ export async function generateVerificationReportPdf(
       color: rgb(0.3, 0.3, 0.3),
     });
 
-    // Provenance line
+    // Provenance line (including EvidenceDocument filenames and ProjectExperience names)
     const srcPage = req.activeVersion?.sourcePage || (req.sourcePageNumber ? `Page ${req.sourcePageNumber}` : 'Tender Doc');
-    currentPage.drawText(`Source: ${srcPage} | Category: ${req.category}`, {
+    const evNames = (res?.evidenceDocumentIds || [])
+      .map((id) => data.evidenceDocuments?.find((d) => d.id === id)?.filename || id)
+      .join(', ');
+    const projNames = (res?.projectExperienceIds || [])
+      .map((id) => data.projects?.find((p) => p.id === id)?.projectName || id)
+      .join(', ');
+    const provParts = [`Source: ${srcPage}`, `Category: ${req.category}`];
+    if (evNames) provParts.push(`Evidence: ${evNames}`);
+    if (projNames) provParts.push(`Projects: ${projNames}`);
+    const provLine = provParts.join(' | ').substring(0, 115);
+
+    currentPage.drawText(sanitizePdfText(provLine), {
       x: margin + 8,
       y: y - 48,
       size: 7.5,
@@ -359,3 +390,4 @@ export function downloadPdfBlob(pdfBytes: Uint8Array, filename: string): void {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+

@@ -27,3 +27,4 @@ export const experienceRepository = {
     await db.projectExperiences.delete(id);
   },
 };
+

@@ -174,6 +174,8 @@ export const requirementRepository = {
     criteriaConfig: CriteriaConfig;
     rationale: string;
     sourcePage?: string;
+    updatedTitle?: string;
+    updatedDescription?: string;
   }): Promise<RequirementVersion> {
     const req = await db.requirements.get(data.requirementId);
     if (!req) throw new Error('Requirement not found');
@@ -199,19 +201,23 @@ export const requirementRepository = {
       createdAt: now,
     };
 
+    const reqUpdates: Partial<Requirement> = {
+      activeVersionId: verId,
+      updatedAt: now,
+    };
+    if (data.updatedTitle) reqUpdates.title = data.updatedTitle;
+    if (data.updatedDescription) reqUpdates.description = data.updatedDescription;
+
     await db.transaction('rw', [db.requirements, db.requirementVersions], async () => {
       await db.requirementVersions.add(newVersion);
-      await db.requirements.update(data.requirementId, {
-        activeVersionId: verId,
-        updatedAt: now,
-      });
+      await db.requirements.update(data.requirementId, reqUpdates);
     });
 
     await logAuditEvent({
       eventType: 'AMENDMENT_CONFIRMED',
       entityType: 'RequirementVersion',
       entityId: verId,
-      details: `Applied amendment v${nextVerNumber} to ${req.title}: ${data.rationale}`,
+      details: `Applied amendment v${nextVerNumber} to ${data.updatedTitle || req.title}: ${data.rationale}`,
     });
 
     return newVersion;

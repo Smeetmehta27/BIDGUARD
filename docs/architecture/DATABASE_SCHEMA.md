@@ -186,3 +186,4 @@ All database operations execute directly in the browser. Large binary files are 
 ### 2.14 ApplicationSetting (`settings`)
 - `key` (string, PK).
 - `value` (any).
+

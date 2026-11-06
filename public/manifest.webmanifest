@@ -1,22 +1,38 @@
 {
-  "name": "BIDGUARD — Tender Compliance Platform",
+  "name": "BIDGUARD — Evidence Ledger",
   "short_name": "BIDGUARD",
-  "description": "Offline-First Tender Compliance & Evidence Verification Platform",
+  "description": "Offline-First Tender Compliance, Eligibility Verification & Evidence Provenance Workbench",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#1e293b",
+  "background_color": "#F5F7F4",
+  "theme_color": "#164234",
   "orientation": "any",
+  "categories": ["business", "productivity", "finance"],
   "icons": [
     {
-      "src": "/vite.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     },
     {
-      "src": "/vite.svg",
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -27,3 +27,4 @@
 ### 1.6 Offline PWA Strategy
 - **Decision**: Provide a clean Service Worker (`sw.js`) that caches core application shell assets and handles offline requests, along with an installable `manifest.webmanifest`.
 - **Validation**: Core functionality will be tested with network disabled.
+

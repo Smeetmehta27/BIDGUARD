@@ -7,7 +7,7 @@ import type {
 } from '../types/index.ts';
 
 describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
-  // MPCB Baseline Requirements
+  // MPCB Baseline Requirements (Tender ID: 2025_MPCB_1176492_1)
   const baselineRequirements: RequirementWithVersion[] = [
     {
       id: 'req-pan',
@@ -153,8 +153,8 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
     },
   ];
 
-  it('Scenario A: Nila Demo Water Systems LLP - FAILS under Original RFP, PASSES after Corrigendum 2', () => {
-    // Nila Evidence: Turnover 3.5, 4.1, 3.8 Cr (Avg: 3.8 Cr)
+  it('Scenario A: Nila Demo Water Systems LLP - FAILS under Original RFP (7-year look-back, 8/5/4 Cr), PASSES after Corrigendum 2 (10-year look-back, 6/4/3 Cr)', () => {
+    // Nila Evidence: Turnover 3.5, 4.1, 3.8 Cr (Avg: 3.8 Cr); Net worth: +1.20 Cr, +1.45 Cr, +1.62 Cr
     const nilaEvidenceByReq: Record<string, EvidenceDocument[]> = {
       'req-pan': [
         {
@@ -226,7 +226,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '12_NetWorth_FY21-22.pdf',
           category: 'NET_WORTH_CERTIFICATE',
           financialYear: 'FY 2021-22',
-          financialValue: 12500000, // +1.25 Cr
+          financialValue: 12000000, // +1.20 Cr
           sha256Hash: 'h-nw1',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
@@ -238,7 +238,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '12_NetWorth_FY22-23.pdf',
           category: 'NET_WORTH_CERTIFICATE',
           financialYear: 'FY 2022-23',
-          financialValue: 16800000, // +1.68 Cr
+          financialValue: 14500000, // +1.45 Cr
           sha256Hash: 'h-nw2',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
@@ -250,7 +250,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '12_NetWorth_FY23-24.pdf',
           category: 'NET_WORTH_CERTIFICATE',
           financialYear: 'FY 2023-24',
-          financialValue: 21000000, // +2.10 Cr
+          financialValue: 16200000, // +1.62 Cr
           sha256Hash: 'h-nw3',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
@@ -270,13 +270,13 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
       ],
     };
 
-    // Nila Projects: 6.3 Cr (2018-08-12) & 4.2 Cr (2019-06-05)
+    // Nila Projects: ₹6.3 Cr (2018-08-12) & ₹4.2 Cr (2019-06-05)
     const nilaProjects: ProjectExperience[] = [
       {
         id: 'p1',
         companyId: 'nila',
         projectName: 'Ganga Basin Stations',
-        clientOrganization: 'NMCG',
+        clientOrganization: 'Demo Municipal Water Authority',
         projectValue: 63000000, // 6.3 Cr
         currency: 'INR',
         completionDate: '2018-08-12',
@@ -289,7 +289,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
         id: 'p2',
         companyId: 'nila',
         projectName: 'Krishna River Network',
-        clientOrganization: 'KSPCB',
+        clientOrganization: 'Demo State Water Directorate',
         projectValue: 42000000, // 4.2 Cr
         currency: 'INR',
         completionDate: '2019-06-05',
@@ -317,9 +317,10 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
     const nwRes1 = run1.results.find((r) => r.requirementId === 'req-networth');
     expect(nwRes1?.status).toBe('PASS');
 
-    // Experience under Original: FAILS (neither is >= 8Cr, and both are not >= 5Cr)
+    // Experience under Original: FAILS (neither is >= 8Cr, not two >= 5Cr, not three >= 4Cr)
     const expRes1 = run1.results.find((r) => r.requirementId === 'req-experience');
     expect(expRes1?.status).toBe('FAIL');
+    expect(expRes1?.calculationDetails?.cutoffDate).toBe('2018-03-15');
     expect(run1.summary.passed).toBe(5);
     expect(run1.summary.failed).toBe(1); // Fails on experience only
 
@@ -329,6 +330,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
       if (r.id === 'req-experience') {
         return {
           ...r,
+          title: 'Technical Experience: Similar Works (Amended: 10 Years)',
           activeVersion: {
             id: 'ver-exp-corrigendum2',
             requirementId: 'req-experience',
@@ -344,7 +346,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
               lookBackYears: 10,
               referenceDate: '2025-03-15',
             },
-            sourcePage: 'Corrigendum 2 Table PQ4',
+            sourcePage: 'Corrigendum 2, Page 3 (Table PQ4)',
             createdAt: '2025-02-10',
           },
         };
@@ -361,11 +363,13 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
 
     const expRes2 = run2.results.find((r) => r.requirementId === 'req-experience');
     expect(expRes2?.status).toBe('PASS');
+    expect(expRes2?.calculationDetails?.cutoffDate).toBe('2015-03-15');
+    expect(expRes2?.explanation).toContain('2 projects each >= INR 4 crore');
     expect(run2.summary.passed).toBe(6);
     expect(run2.summary.failed).toBe(0); // All 6 pass after Corrigendum 2!
   });
 
-  it('Scenario B: Kaveri Demo Instrumentation LLP - DETECTS CONFLICT and FAILS on net worth and experience', () => {
+  it('Scenario B: Kaveri Demo Instrumentation LLP - DETECTS CONFLICT (CA ₹2.6 Cr vs Audited ₹2.1 Cr) and FAILS on net worth and experience', () => {
     const kaveriEvidenceByReq: Record<string, EvidenceDocument[]> = {
       'req-pan': [
         {
@@ -379,7 +383,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           updatedAt: '2025-01-01',
         },
       ],
-      // CONFLICT in FY 2023-24: CA Certificate = 2.6 Cr vs Audited Summary = 2.1 Cr
+      // CONFLICT in FY 2023-24: CA Certificate = ₹2.6 Cr vs Audited Summary = ₹2.1 Cr
       'req-turnover': [
         {
           id: 'k-to-ca-2122',
@@ -388,7 +392,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '02_CA_Turnover_FY21-22.pdf',
           category: 'CA_TURNOVER_CERTIFICATE',
           financialYear: 'FY 2021-22',
-          financialValue: 24000000,
+          financialValue: 24000000, // ₹2.4 Cr
           sha256Hash: 'hk-to1',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
@@ -400,7 +404,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '02_CA_Turnover_FY22-23.pdf',
           category: 'CA_TURNOVER_CERTIFICATE',
           financialYear: 'FY 2022-23',
-          financialValue: 22000000,
+          financialValue: 22000000, // ₹2.2 Cr
           sha256Hash: 'hk-to2',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
@@ -412,7 +416,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '02_CA_Turnover_Certificate_FY23-24.pdf',
           category: 'CA_TURNOVER_CERTIFICATE',
           financialYear: 'FY 2023-24',
-          financialValue: 26000000, // 2.6 Cr
+          financialValue: 26000000, // ₹2.6 Cr
           sha256Hash: 'hk-to3',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
@@ -424,13 +428,13 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '03_Audited_Financial_Summary_FY23-24.pdf',
           category: 'AUDITED_FINANCIALS',
           financialYear: 'FY 2023-24',
-          financialValue: 21000000, // 2.1 Cr (CONFLICT!)
+          financialValue: 21000000, // ₹2.1 Cr (CONFLICT!)
           sha256Hash: 'hk-to4',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
         },
       ],
-      // Negative net worth in FY 2022-23
+      // Negative net worth in FY 2021-22 (-₹0.20 Cr per 03_Audited_Financial_Summary_MISMATCH_SYNTHETIC.pdf)
       'req-networth': [
         {
           id: 'k-nw-2122',
@@ -439,7 +443,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '03_Audited_NW_FY21-22.pdf',
           category: 'NET_WORTH_CERTIFICATE',
           financialYear: 'FY 2021-22',
-          financialValue: 2000000,
+          financialValue: -2000000, // -₹0.20 Cr (Negative!)
           sha256Hash: 'hk-nw1',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
@@ -451,7 +455,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '03_Audited_NW_FY22-23.pdf',
           category: 'NET_WORTH_CERTIFICATE',
           financialYear: 'FY 2022-23',
-          financialValue: -1500000, // Negative!
+          financialValue: 1000000, // +₹0.10 Cr
           sha256Hash: 'hk-nw2',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
@@ -463,7 +467,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
           filename: '03_Audited_NW_FY23-24.pdf',
           category: 'NET_WORTH_CERTIFICATE',
           financialYear: 'FY 2023-24',
-          financialValue: 4500000,
+          financialValue: 2000000, // +₹0.20 Cr
           sha256Hash: 'hk-nw3',
           createdAt: '2025-01-01',
           updatedAt: '2025-01-01',
@@ -488,11 +492,11 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
       {
         id: 'kp1',
         companyId: 'kaveri',
-        projectName: 'Cauvery River Sensor Grid',
-        clientOrganization: 'TNPCB',
+        projectName: 'Supply and installation of basic water monitoring equipment',
+        clientOrganization: 'Demo District Water Office',
         projectValue: 35000000, // ₹3.5 Cr
         currency: 'INR',
-        completionDate: '2021-03-20',
+        completionDate: '2022-09-30',
         completionStatus: 'COMPLETED',
         workCategory: 'Sensors',
         createdAt: '2025-01-01',
@@ -507,7 +511,7 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
       referenceDateIso: '2025-03-15',
     });
 
-    // 1. Turnover: CONFLICT detected with both source filenames!
+    // 1. Turnover: CONFLICT detected with both source filenames and exact values (₹2.60 Cr vs ₹2.10 Cr)!
     const toRes = run.results.find((r) => r.requirementId === 'req-turnover');
     expect(toRes?.status).toBe('CONFLICT');
     expect(toRes?.explanation).toContain('Conflicting financial values detected');
@@ -523,8 +527,10 @@ describe('End-to-End Benchmark Scenarios (MPCB RT-WQMS Ground Truth)', () => {
     const expRes = run.results.find((r) => r.requirementId === 'req-experience');
     expect(expRes?.status).toBe('FAIL');
 
-    // Summary counts
+    // Summary counts: 2 Pass (PAN, Blacklist), 2 Fail (Net Worth, Experience), 1 Missing (GST), 1 Conflict (Turnover)
+    expect(run.summary.passed).toBe(2);
     expect(run.summary.conflict).toBe(1);
     expect(run.summary.failed).toBe(2);
+    expect(run.summary.missing).toBe(1);
   });
 });

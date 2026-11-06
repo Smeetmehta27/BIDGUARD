@@ -7,9 +7,9 @@ export function formatDate(isoString?: string): string {
   try {
     const d = new Date(isoString);
     if (isNaN(d.getTime())) return isoString;
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const year = d.getUTCFullYear();
     return `${day}/${month}/${year}`;
   } catch {
     return isoString;
@@ -17,28 +17,80 @@ export function formatDate(isoString?: string): string {
 }
 
 /**
- * Checks if a completion date is within lookBackYears relative to a reference date.
- * If referenceDate is not provided, defaults to current date.
+ * Parses an ISO or YYYY-MM-DD date string into a UTC midnight timestamp and YYYY-MM-DD string.
+ */
+function parseUtcDate(dateIso?: string): { time: number; year: number; month: number; day: number; iso: string } | null {
+  if (!dateIso || typeof dateIso !== 'string') return null;
+  const trimmed = dateIso.trim();
+  const ymdMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (ymdMatch) {
+    const year = parseInt(ymdMatch[1], 10);
+    const month = parseInt(ymdMatch[2], 10);
+    const day = parseInt(ymdMatch[3], 10);
+    const time = Date.UTC(year, month - 1, day);
+    return {
+      time,
+      year,
+      month,
+      day,
+      iso: `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+    };
+  }
+  const d = new Date(trimmed);
+  if (isNaN(d.getTime())) return null;
+  const year = d.getUTCFullYear();
+  const month = d.getUTCMonth() + 1;
+  const day = d.getUTCDate();
+  const time = Date.UTC(year, month - 1, day);
+  return {
+    time,
+    year,
+    month,
+    day,
+    iso: `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+  };
+}
+
+/**
+ * Checks if a qualifying completion date falls within the look-back recency window
+ * relative to a tender reference date:
+ *   cutoffDate = referenceDate minus lookBackYears
+ *   qualifies temporally iff cutoffDate <= completionDate <= referenceDate
+ *
+ * Note: The look-back period is a recency window, NOT a minimum duration of experience.
  */
 export function isWithinLookBackPeriod(
-  completionDateIso: string,
-  lookBackYears: number,
+  completionDateIso?: string,
+  lookBackYears = 7,
   referenceDateIso?: string
-): { isWithin: boolean; diffYears: number; cutoffDateIso: string } {
-  const refDate = referenceDateIso ? new Date(referenceDateIso) : new Date();
-  const compDate = new Date(completionDateIso);
+): { isWithin: boolean; diffYears: number; cutoffDateIso: string; referenceDateIso: string; isValidDate: boolean } {
+  const refParsed = parseUtcDate(referenceDateIso) || parseUtcDate(new Date().toISOString())!;
+  const cutoffYear = refParsed.year - lookBackYears;
+  const cutoffTime = Date.UTC(cutoffYear, refParsed.month - 1, refParsed.day);
+  const cutoffDate = new Date(cutoffTime);
+  const cutoffDateIso = cutoffDate.toISOString().split('T')[0];
 
-  const cutoffDate = new Date(refDate);
-  cutoffDate.setFullYear(refDate.getFullYear() - lookBackYears);
+  const compParsed = parseUtcDate(completionDateIso);
+  if (!compParsed) {
+    return {
+      isWithin: false,
+      diffYears: NaN,
+      cutoffDateIso,
+      referenceDateIso: refParsed.iso,
+      isValidDate: false,
+    };
+  }
 
-  const isWithin = compDate >= cutoffDate && compDate <= refDate;
-  const diffTime = Math.abs(refDate.getTime() - compDate.getTime());
+  const isWithin = compParsed.time >= cutoffTime && compParsed.time <= refParsed.time;
+  const diffTime = refParsed.time - compParsed.time;
   const diffYears = diffTime / (1000 * 60 * 60 * 24 * 365.25);
 
   return {
     isWithin,
     diffYears: Number(diffYears.toFixed(2)),
-    cutoffDateIso: cutoffDate.toISOString().split('T')[0],
+    cutoffDateIso,
+    referenceDateIso: refParsed.iso,
+    isValidDate: true,
   };
 }
 
@@ -52,10 +104,13 @@ export function isDocumentExpired(
   if (!expiryDateIso) {
     return { isExpired: false, daysRemaining: Infinity };
   }
-  const expiry = new Date(expiryDateIso);
-  const ref = referenceDateIso ? new Date(referenceDateIso) : new Date();
+  const expiry = parseUtcDate(expiryDateIso);
+  const ref = parseUtcDate(referenceDateIso) || parseUtcDate(new Date().toISOString())!;
+  if (!expiry) {
+    return { isExpired: false, daysRemaining: Infinity };
+  }
 
-  const diffMs = expiry.getTime() - ref.getTime();
+  const diffMs = expiry.time - ref.time;
   const daysRemaining = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
   return {

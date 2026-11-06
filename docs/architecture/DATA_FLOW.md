@@ -88,3 +88,4 @@ sequenceDiagram
    - Dependency Graph marks `R1` validation result as `STALE`.
    - Revalidation executes specifically for `R1` without re-running unrelated requirements.
    - Historical verification run for `v1` is preserved.
+

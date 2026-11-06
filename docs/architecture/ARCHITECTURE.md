@@ -95,3 +95,4 @@ src/
 1. **Page-by-Page Extraction**: PDFs are processed page-by-page. Extracted text is stored per-page in IndexedDB, and memory buffers are freed after processing each page.
 2. **Binary Storage in IndexedDB**: Files are stored as native `Blob` objects in IndexedDB rather than Base64 strings in memory or localStorage.
 3. **No External Asset Dependencies**: Fonts and icons use local CSS and SVGs (Lucide React). No external Google Fonts, CDN scripts, or external telemetry are loaded.
+

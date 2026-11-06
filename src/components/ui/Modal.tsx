@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -18,15 +18,34 @@ export function Modal({
   children,
   maxWidth = 'lg',
 }: ModalProps) {
+  const titleId = useId();
+  const descId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') onClose();
     }
     if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
+      setTimeout(() => {
+        const firstInput = dialogRef.current?.querySelector<HTMLElement>(
+          'input, select, textarea, button:not([data-close-modal])'
+        );
+        if (firstInput) {
+          firstInput.focus();
+        } else {
+          dialogRef.current?.focus();
+        }
+      }, 10);
     } else {
       document.body.style.overflow = '';
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
     }
     return () => {
       document.body.style.overflow = '';
@@ -44,36 +63,104 @@ export function Modal({
   if (maxWidth === '4xl') widthClass = 'max-w-4xl';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 transition-opacity"
+        style={{ backgroundColor: 'rgba(23, 42, 50, 0.5)' }}
         onClick={onClose}
       />
 
-      <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
+      <div className="flex min-h-full items-center justify-center p-4">
         <div
-          className={`relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 w-full ${widthClass} border border-slate-200`}
+          ref={dialogRef}
+          tabIndex={-1}
+          className={`relative overflow-hidden text-left w-full ${widthClass}`}
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            border: '1px solid var(--color-border)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: 'var(--shadow-dialog)',
+            outline: 'none',
+          }}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="px-6 pt-5 pb-4 border-b border-slate-100 flex items-start justify-between">
+          <div
+            style={{
+              padding: '16px 20px',
+              borderBottom: '1px solid var(--color-border-subtle)',
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
             <div>
-              <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+              <h2
+                id={titleId}
+                style={{
+                  fontSize: 'var(--type-h3)',
+                  fontWeight: 600,
+                  color: 'var(--color-text-primary)',
+                  margin: 0,
+                  lineHeight: 1.3,
+                }}
+              >
+                {title}
+              </h2>
               {description && (
-                <p className="text-xs text-slate-500 mt-0.5">{description}</p>
+                <p
+                  id={descId}
+                  style={{
+                    fontSize: 'var(--type-sm)',
+                    color: 'var(--color-text-secondary)',
+                    marginTop: 4,
+                    marginBottom: 0,
+                  }}
+                >
+                  {description}
+                </p>
               )}
             </div>
             <button
+              type="button"
+              data-close-modal="true"
               onClick={onClose}
-              className="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100 transition-colors cursor-pointer"
+              aria-label="Close dialog"
+              title="Close (Esc)"
+              style={{
+                padding: 6,
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid transparent',
+                backgroundColor: 'transparent',
+                color: 'var(--ink-650)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
             >
-              <X className="w-5 h-5" />
+              <X size={18} strokeWidth={1.75} />
             </button>
           </div>
 
           {/* Body */}
-          <div className="px-6 py-5 max-h-[75vh] overflow-y-auto">{children}</div>
+          <div
+            style={{
+              padding: '20px',
+              maxHeight: '78vh',
+              overflowY: 'auto',
+            }}
+          >
+            {children}
+          </div>
         </div>
       </div>
     </div>
